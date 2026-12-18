@@ -5,7 +5,8 @@ import time
 import uuid
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote_plus, urlparse
+from urllib.request import Request, urlopen
 
 # Importación del cliente oficial de Supabase
 from supabase import create_client, Client
@@ -23,6 +24,7 @@ UPLOAD_CONTENT_TYPES = {
     ".avi": "video/x-msvideo",
 }
 OWNER_DELETE_KEY = os.getenv("OWNER_DELETE_KEY", "INDIE_CREATE_OWNER_2026")
+GAME_COVER_CACHE = {}
 
 # ==============================================================================
 # CONFIGURACIÓN DE SUPABASE
@@ -366,12 +368,74 @@ def delete_publication(publication_id):
         return False
 
 
+def find_game_cover(game_name: str):
+    normalized_name = (game_name or "").strip()
+    if not normalized_name or len(normalized_name) > 100:
+        return None
+
+    cache_key = normalized_name.casefold()
+    cached = GAME_COVER_CACHE.get(cache_key)
+    if cached and time.time() < cached["expires"]:
+        return cached["value"]
+
+    try:
+        url = (
+            "https://store.steampowered.com/api/storesearch/"
+            f"?term={quote_plus(normalized_name)}&l=english&cc=us"
+        )
+        request = Request(url, headers={"User-Agent": "IndieCreate/1.0"})
+        with urlopen(request, timeout=8) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+
+        items = payload.get("items", []) if isinstance(payload, dict) else []
+        exact = next(
+            (
+                item for item in items
+                if str(item.get("name", "")).casefold() == cache_key
+            ),
+            None,
+        )
+        item = exact or (items[0] if items and items[0].get("type") == "app" else None)
+        app_id = item.get("id") if item else None
+        value = (
+            {
+                "coverUrl": (
+                    "https://shared.fastly.steamstatic.com/store_item_assets/"
+                    f"steam/apps/{app_id}/header.jpg"
+                ),
+                "gameUrl": f"https://store.steampowered.com/app/{app_id}/",
+            }
+            if app_id
+            else None
+        )
+        GAME_COVER_CACHE[cache_key] = {
+            "expires": time.time() + 3600,
+            "value": value,
+        }
+        return value
+    except Exception as e:
+        print("Error buscando portada del juego:", e)
+        return None
+
+
 class PublicationHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def do_GET(self):
         parsed = urlparse(self.path)
+
+        if parsed.path == "/api/game-cover":
+            query = parse_qs(parsed.query)
+            game_name = (query.get("name") or [""])[0].strip()
+            if not game_name or len(game_name) > 100:
+                self.send_json({"coverUrl": None, "gameUrl": None})
+                return
+            self.send_json(find_game_cover(game_name) or {
+                "coverUrl": None,
+                "gameUrl": None,
+            })
+            return
 
         if parsed.path == "/api/publicaciones":
             self.send_json(load_publications())

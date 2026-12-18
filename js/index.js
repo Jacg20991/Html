@@ -63,6 +63,21 @@ const getActivityImageUrl = (activity) => {
   return "";
 };
 
+const getGameCoverUrl = async (gameName) => {
+  try {
+    const response = await fetch(
+      `/api/game-cover?name=${encodeURIComponent(gameName)}`,
+      { cache: "no-store" },
+    );
+    if (!response.ok) return "";
+    const payload = await response.json();
+    return typeof payload.coverUrl === "string" ? payload.coverUrl : "";
+  } catch (error) {
+    console.error("No se pudo obtener la portada del juego:", error);
+    return "";
+  }
+};
+
 const HERO_ELEMENT_IDS = {
   eyebrow: "heroEyebrow",
   title: "heroTitle",
@@ -111,7 +126,10 @@ const loadSettings = async () => {
   }
 };
 
-const updateGameStatusBadge = (activity = null, discordStatus = "") => {
+const updateGameStatusBadge = async (
+  activity = null,
+  discordStatus = "",
+) => {
   const badge = document.getElementById("gameStatusBadge");
   let icon = document.getElementById("gameStatusIcon");
   const label = badge?.querySelector("span");
@@ -132,18 +150,22 @@ const updateGameStatusBadge = (activity = null, discordStatus = "") => {
     return;
   }
 
-  const activityImageUrl = getActivityImageUrl(activity);
+  let activityImageUrl = getActivityImageUrl(activity);
+  if (!activityImageUrl && activity.name) {
+    activityImageUrl = await getGameCoverUrl(activity.name);
+  }
   if (activityImageUrl) {
     if (icon) {
       icon.src = activityImageUrl;
       icon.alt = activity.name || "Juego actual";
+      icon.className = "h-7 w-12 rounded-sm object-cover opacity-95";
       icon.classList.remove("hidden");
     } else {
       icon = document.createElement("img");
       icon.id = "gameStatusIcon";
       icon.src = activityImageUrl;
       icon.alt = activity.name || "Juego actual";
-      icon.className = "h-6 w-6 object-contain opacity-90";
+      icon.className = "h-7 w-12 rounded-sm object-cover opacity-95";
       badge.insertBefore(icon, label || badge.firstChild);
     }
   } else if (icon) {
@@ -151,7 +173,7 @@ const updateGameStatusBadge = (activity = null, discordStatus = "") => {
   }
 
   if (label) {
-    label.textContent = `Jugando ${activity.name}`;
+    label.textContent = activity.name;
     label.className = "text-emerald-600 font-semibold";
   }
   badge.classList.remove("hidden");

@@ -217,7 +217,9 @@ Para datos que no sean configuración global, no fuerces su inclusión en
 La portada consulta Lanyard periódicamente con la URL
 `https://api.lanyard.rest/v1/users/712455270374178826`. Solo considera
 actividades de tipo `0` ("Playing"). La imagen se obtiene de la actividad
-devuelta por Discord/Lanyard; no usa iconos locales ni selección manual.
+devuelta por Discord/Lanyard cuando incluye un asset. Si no incluye una
+imagen, el servidor busca una portada exacta mediante Steam Store Search.
+No usa iconos locales ni selección manual.
 Si el usuario está offline/invisible o no tiene un juego activo, el marcador
 debe mostrar `Offline` en rojo.
 
