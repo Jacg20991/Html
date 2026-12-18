@@ -40,17 +40,13 @@ que el frontend y la API usen el mismo host.
 | `publicaciones/` | Datos/archivos locales existentes. Las rutas actuales de API consultan Supabase; no asumas que editar este directorio cambia los datos en producción. |
 | `requirements.txt` | Dependencias Python del servidor, incluido el cliente de Supabase. |
 
-## Flujo de configuración y hero
+## Flujo de configuración
 
 La configuración global tiene este formato:
 
 ```json
 {
-  "deleteEnabled": true,
-  "hero": {
-    "eyebrow": "Lo ma duro pa",
-    "description": "Wow Minecraft y el Dont!!!"
-  }
+  "deleteEnabled": true
 }
 ```
 
@@ -59,17 +55,10 @@ leídos con los predeterminados y restringe `hero` a las claves conocidas.
 `save_settings()` limita `eyebrow` a 100 caracteres y `description` a 500.
 Supabase almacena el objeto en la fila `id="global"` de la tabla `settings`.
 
-En el panel, `js/admin.js` carga `/api/config`, relaciona los controles con
-`HERO_FIELD_IDS` y manda el objeto completo mediante `POST /api/config`.
-`index.html` define los elementos que presenta la portada y `js/index.js`
-relaciona sus IDs con `HERO_ELEMENT_IDS`; `applyHeroSettings()` escribe el
-contenido con `textContent`. Actualmente solo `eyebrow` y `description` se
-editan desde el panel. Los otros datos visibles de la hero permanecen en el
-HTML, salvo que se añadan explícitamente como ajustes.
-
-Para cambiar los dos textos actuales, usa el panel y «Guardar hero». Para
-incorporar un campo configurable nuevo, sigue el procedimiento de [añadir un
-campo de configuración](#añadir-un-campo-de-configuración).
+En el panel, `js/admin.js` carga `/api/config` y manda el objeto completo
+mediante `POST /api/config`. La portada usa `img/indiecreate_new_days.png` y
+un splash aleatorio; esos elementos no forman parte de la configuración del
+servidor.
 
 ## Descripción técnica de los scripts
 
@@ -125,17 +114,14 @@ Las publicaciones se ordenan por fecha descendente y se muestran 6 por página.
 
 ### `js/admin.js`
 
-1. **Claves e IDs:** constantes de `localStorage`, la clave de propietario y el
-   mapa de entradas de la hero. Los IDs deben corresponder con `admin.html`.
+1. **Claves e IDs:** constantes de `localStorage` y la clave de propietario.
+   Los IDs deben corresponder con `admin.html`.
 2. **Estado del panel:** `setSettingsControlsEnabled()` bloquea controles
    mientras falta cargar configuración. `showStatus()` comunica éxito o error.
 3. **Lectura y escritura de ajustes:** `loadSettings()` usa
    `GET /api/config`; `saveSettings()` serializa JSON y usa
    `POST /api/config`. Las acciones de los controles conservan y envían también
    los demás valores para evitar reemplazar parte de la configuración.
-4. **Reflejo de valores:** `applyHeroSettings()`, `readHeroSettings()` y
-   `applyGameSelection()` transfieren datos entre controles, navegador y
-   servidor.
 5. **Acceso y eventos:** `loginAdmin()` actualiza el estado local y
    `showAdminPanel()` muestra el panel. Los eventos de cambio guardan el
    interruptor de borrado y el juego; el botón de hero guarda sus campos.
@@ -196,15 +182,14 @@ páginas:
    inválido. Mantén nombres de propiedades consistentes en todo el flujo.
 2. **HTML del panel:** agrega etiqueta y control con un ID único en
    `admin.html`.
-3. **Cliente del panel:** incorpora el ID en `HERO_FIELD_IDS` si pertenece a la
-   hero, o crea una referencia equivalente. Lee el valor, carga el valor
-   recibido y envíalo junto con los demás campos al guardar.
+3. **Cliente del panel:** incorpora una referencia al control en `js/admin.js`.
+   Lee el valor, carga el recibido y envíalo junto con los demás campos al
+   guardar.
 4. **Servidor:** agrega el valor a `DEFAULT_SETTINGS` y a la normalización de
    `save_settings()`. Valida tipo y límites en el servidor; no confíes en
    `maxlength`, `type` ni en la validación JavaScript.
-5. **Portada:** define el elemento y su ID en `index.html`, y agrega el ID al
-   mapa `HERO_ELEMENT_IDS` (o al controlador que corresponda) para actualizarlo
-   desde `/api/config`.
+5. **Portada:** define el elemento en `index.html` y agrega su controlador en
+   `js/index.js` solo si debe actualizarse desde `/api/config`.
 6. **Prueba las rutas completas:** cargar valor existente, valor
    predeterminado, guardar valor válido, rechazar/normalizar valor inválido,
    refrescar la portada y comprobar que los otros ajustes se conservan.

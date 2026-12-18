@@ -3,10 +3,6 @@ const ADMIN_STORAGE_KEY = "indie_admin_access";
 const ADMIN_KEY_STORAGE = ADMIN_STORAGE_KEY + "_key";
 const OWNER_DELETE_KEY = "INDIE_CREATE_OWNER_2026";
 const DELETE_ENABLED_KEY = "indie_delete_enabled";
-const HERO_FIELD_IDS = {
-  eyebrow: "heroEyebrowInput",
-  description: "heroDescriptionInput",
-};
 
 const keyInput = document.getElementById("adminKey");
 const accessButton = document.getElementById("adminAccessButton");
@@ -14,17 +10,9 @@ const statusBox = document.getElementById("adminStatus");
 const loginCard = document.getElementById("loginCard");
 const adminSettings = document.getElementById("adminSettings");
 const deleteToggle = document.getElementById("deleteToggle");
-const heroFields = Object.fromEntries(
-  Object.entries(HERO_FIELD_IDS).map(([key, id]) => [
-    key,
-    document.getElementById(id),
-  ]),
-);
-const saveHeroButton = document.getElementById("saveHeroButton");
 
 const setSettingsControlsEnabled = (enabled) => {
   deleteToggle.disabled = !enabled;
-  saveHeroButton.disabled = !enabled;
 };
 
 setSettingsControlsEnabled(false);
@@ -63,7 +51,6 @@ const loadSettings = async () => {
       DELETE_ENABLED_KEY,
       settings.deleteEnabled === false ? "false" : "true",
     );
-    applyHeroSettings(settings.hero);
     setSettingsControlsEnabled(true);
     return settings;
   } catch (error) {
@@ -72,17 +59,6 @@ const loadSettings = async () => {
     return {};
   }
 };
-
-const applyHeroSettings = (hero = {}) => {
-  Object.entries(heroFields).forEach(([key, input]) => {
-    input.value = typeof hero?.[key] === "string" ? hero[key] : "";
-  });
-};
-
-const readHeroSettings = () =>
-  Object.fromEntries(
-    Object.entries(heroFields).map(([key, input]) => [key, input.value]),
-  );
 
 const saveSettings = async (settings) => {
   const response = await fetch("/api/config", {
@@ -134,7 +110,6 @@ deleteToggle.addEventListener("change", async () => {
   try {
     await saveSettings({
       deleteEnabled: enabled,
-      hero: readHeroSettings(),
     });
     localStorage.setItem(DELETE_ENABLED_KEY, String(enabled));
     showStatus(enabled
@@ -144,19 +119,6 @@ deleteToggle.addEventListener("change", async () => {
     console.error("Error al guardar la configuración:", error);
     deleteToggle.checked = !enabled;
     showStatus("No se pudo guardar la configuración.", true);
-  }
-});
-
-saveHeroButton.addEventListener("click", async () => {
-  try {
-    await saveSettings({
-      deleteEnabled: localStorage.getItem(DELETE_ENABLED_KEY) !== "false",
-      hero: readHeroSettings(),
-    });
-    showStatus("Contenido de la hero actualizado.");
-  } catch (error) {
-    console.error("Error al guardar la hero:", error);
-    showStatus("No se pudo guardar el contenido de la hero.", true);
   }
 });
 

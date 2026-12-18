@@ -15,6 +15,28 @@ const motds = [
 const randomMOTD = motds[Math.floor(Math.random() * motds.length)];
 document.title = randomMOTD;
 
+const splashTexts = [
+  "¡100% libre de bugs!",
+  "¡Hecho con café!",
+  "¡Pruébalo ahora!",
+  "¡También en móvil!",
+  "¡No mires al Enderman!",
+  "¡Cuidado con los Creepers!",
+  "¡Actualizado!",
+  "¡El mejor!",
+  "¡Desde 2026!",
+];
+
+const randomSplash =
+  splashTexts[Math.floor(Math.random() * splashTexts.length)];
+const splashElement = document.getElementById("minecraftSplash");
+if (splashElement) {
+  splashElement.textContent = randomSplash;
+  if (randomSplash.length > 22) {
+    splashElement.style.fontSize = "clamp(0.65rem, 1.8vw, 0.85rem)";
+  }
+}
+
 
 
 // Ajustes generales de la pagina principal y conexiones con sus elementos HTML.
@@ -78,34 +100,6 @@ const getGameCoverUrl = async (gameName) => {
   }
 };
 
-const HERO_ELEMENT_IDS = {
-  eyebrow: "heroEyebrow",
-  title: "heroTitle",
-  description: "heroDescription",
-  peopleLabel: "heroPeopleLabel",
-  peopleValue: "heroPeopleValue",
-  peopleDetail: "heroPeopleDetail",
-  auraLabel: "heroAuraLabel",
-  auraValue: "heroAuraValue",
-  auraDetail: "heroAuraDetail",
-  finishedLabel: "heroFinishedLabel",
-  finishedValue: "heroFinishedValue",
-  finishedDetail: "heroFinishedDetail",
-  ipLabel: "heroIpLabel",
-  ipValue: "heroIpValue",
-  ipDetail: "heroIpDetail",
-};
-
-const applyHeroSettings = (hero) => {
-  if (!hero || typeof hero !== "object") return;
-  Object.entries(HERO_ELEMENT_IDS).forEach(([key, id]) => {
-    const element = document.getElementById(id);
-    if (element && typeof hero[key] === "string") {
-      element.textContent = hero[key];
-    }
-  });
-};
-
 const loadSettings = async () => {
   try {
     const response = await fetch("/api/config");
@@ -118,7 +112,6 @@ const loadSettings = async () => {
         "indie_delete_enabled",
         settings.deleteEnabled === false ? "false" : "true",
       );
-      applyHeroSettings(settings.hero);
     }
     return settings || {};
   } catch (error) {
