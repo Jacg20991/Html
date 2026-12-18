@@ -35,8 +35,6 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 # ==============================================================================
 
 DEFAULT_SETTINGS = {
-    "gameIcon": "/img/game/gameminecraft.png",
-    "discordUserId": "712455270374178826",
     "deleteEnabled": True,
     "hero": {
         "eyebrow": "Lo ma duro pa",
@@ -55,7 +53,9 @@ def load_settings():
         if response.data:
             data = response.data[0].get("config", {})
             merged = dict(DEFAULT_SETTINGS)
-            merged.update(data)
+            if isinstance(data, dict):
+                if "deleteEnabled" in data:
+                    merged["deleteEnabled"] = bool(data["deleteEnabled"])
             merged["hero"] = {
                 **DEFAULT_SETTINGS["hero"],
                 **{
@@ -68,12 +68,6 @@ def load_settings():
                     if key in DEFAULT_SETTINGS["hero"] and isinstance(value, str)
                 },
             }
-            discord_user_id = str(merged.get("discordUserId") or "").strip()
-            merged["discordUserId"] = (
-                discord_user_id
-                if discord_user_id.isdigit() and 17 <= len(discord_user_id) <= 20
-                else DEFAULT_SETTINGS["discordUserId"]
-            )
             return merged
         else:
             save_settings(DEFAULT_SETTINGS)
@@ -86,7 +80,8 @@ def load_settings():
 def save_settings(payload):
     settings = dict(DEFAULT_SETTINGS)
     if isinstance(payload, dict):
-        settings.update(payload)
+        if "deleteEnabled" in payload:
+            settings["deleteEnabled"] = bool(payload["deleteEnabled"])
     hero_payload = payload.get("hero") if isinstance(payload, dict) else None
     hero = dict(DEFAULT_SETTINGS["hero"])
     if isinstance(hero_payload, dict):
@@ -96,13 +91,6 @@ def save_settings(payload):
                 hero[key] = value[:100 if key == "eyebrow" else 500]
     settings["hero"] = hero
     settings["deleteEnabled"] = bool(settings.get("deleteEnabled", True))
-    settings["gameIcon"] = str(settings.get("gameIcon") or DEFAULT_SETTINGS["gameIcon"])
-    discord_user_id = str(settings.get("discordUserId") or "").strip()
-    settings["discordUserId"] = (
-        discord_user_id
-        if discord_user_id.isdigit() and 17 <= len(discord_user_id) <= 20
-        else DEFAULT_SETTINGS["discordUserId"]
-    )
     try:
         supabase.table("settings").upsert({"id": "global", "config": settings}).execute()
     except Exception as e:

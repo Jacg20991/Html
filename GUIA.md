@@ -46,7 +46,6 @@ La configuración global tiene este formato:
 
 ```json
 {
-  "gameIcon": "/img/game/gameminecraft.png",
   "deleteEnabled": true,
   "hero": {
     "eyebrow": "Lo ma duro pa",
@@ -175,7 +174,7 @@ políticas de acceso en el entorno de Supabase.
 
 | Método y ruta | Uso actual | Formato/respuesta |
 | --- | --- | --- |
-| `GET /api/config` | Obtener configuración compartida. | JSON con `gameIcon`, `deleteEnabled` y `hero`. |
+| `GET /api/config` | Obtener configuración compartida. | JSON con `deleteEnabled` y `hero`. |
 | `POST /api/config` | Guardar configuración del panel. | JSON en el cuerpo; cabecera `X-Admin-Key`; devuelve la configuración guardada. |
 | `GET /api/publicaciones` | Obtener publicaciones. | Array JSON con los campos descritos arriba. |
 | `POST /api/publicaciones` | Crear publicación. | `multipart/form-data` con `title`, `description` y, opcionalmente, `publisher` (máximo 60 caracteres), `image`, `imageUrl`, `video` y `videoUrl`; devuelve la publicación creada. |
@@ -213,13 +212,14 @@ páginas:
 Para datos que no sean configuración global, no fuerces su inclusión en
 `settings`; define el modelo y la API adecuada.
 
-### Añadir un juego o icono
+### Estado de juego desde Discord
 
-Agrega el recurso bajo `img/game/` y un radio con un `value` que sea una ruta
-válida en `admin.html`. Revisa también el valor predeterminado del servidor y
-`getSelectedGameIcon()` en `js/index.js` para que carga, selección y estado
-inicial coincidan. Prueba el estado `offline` y una selección normal: `offline`
-es un valor especial y no una ruta de imagen.
+La portada consulta Lanyard periódicamente con la URL
+`https://api.lanyard.rest/v1/users/712455270374178826`. Solo considera
+actividades de tipo `0` ("Playing"). La imagen se obtiene de la actividad
+devuelta por Discord/Lanyard; no usa iconos locales ni selección manual.
+Si el usuario está offline/invisible o no tiene un juego activo, el marcador
+debe mostrar `Offline` en rojo.
 
 ### Añadir un campo a las publicaciones
 
@@ -291,9 +291,9 @@ probar todos sus consumidores.
 - La animación `fadeIn` de `css/index.css` se utiliza al crear tarjetas de
   publicación. Si cambias su nombre, actualiza también la clase de animación en
   `js/index.js`.
-- Si cambias imágenes, conserva rutas correctas y texto alternativo (`alt`);
-  añade opciones de iconos en el HTML y la lógica de selección, no solo el
-  archivo de imagen.
+- Si cambias imágenes estáticas, conserva rutas correctas y texto alternativo
+  (`alt`). El marcador de juego usa imágenes proporcionadas por la actividad
+  de Lanyard y no depende de iconos locales ni selección manual.
 
 ## Desarrollo y lista de verificación
 
