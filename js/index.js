@@ -48,6 +48,32 @@ const isDeleteEnabled = () =>
   localStorage.getItem("indie_delete_enabled") !== "false";
 const getSelectedGameIcon = () =>
   localStorage.getItem("indie_game_icon") || "/img/game/gameminecraft.png";
+const getDiscordUserId = () =>
+  localStorage.getItem("indie_discord_user_id") || "";
+const GAME_ACTIVITY_ICONS = [
+  [/minecraft/i, "/img/game/gameminecraft.png"],
+  [/project zomboid/i, "/img/game/gamezomboid.png"],
+  [/fall guys/i, "/img/game/gamefall.png"],
+  [/left 4 dead 2/i, "/img/game/gameleft2.png"],
+  [/binding of isaac/i, "/img/game/gameisaac.png"],
+  [/rain world/i, "/img/game/gamerain.png"],
+  [/don't starve|dont starve/i, "/img/game/gamestarve.png"],
+];
+let lanyardActivitySignature = "";
+
+const getActivityIcon = (activity) => {
+  const name = activity?.name || "";
+  const match = GAME_ACTIVITY_ICONS.find(([pattern]) => pattern.test(name));
+  if (match) return match[1];
+
+  if (activity?.application_id && activity?.assets?.large_image) {
+    const asset = activity.assets.large_image;
+    if (!asset.startsWith("mp:")) {
+      return `https://cdn.discordapp.com/app-assets/${activity.application_id}/${asset}.png`;
+    }
+  }
+  return "/img/deltaicon.png";
+};
 
 const HERO_ELEMENT_IDS = {
   eyebrow: "heroEyebrow",
@@ -88,6 +114,12 @@ const loadSettings = async () => {
       if (settings.gameIcon) {
         localStorage.setItem("indie_game_icon", settings.gameIcon);
       }
+      if (typeof settings.discordUserId === "string") {
+        localStorage.setItem(
+          "indie_discord_user_id",
+          settings.discordUserId,
+        );
+      }
       localStorage.setItem(
         "indie_delete_enabled",
         settings.deleteEnabled === false ? "false" : "true",
@@ -100,15 +132,37 @@ const loadSettings = async () => {
   }
 };
 
-const updateGameStatusBadge = () => {
+const updateGameStatusBadge = (activity = null, discordStatus = "") => {
   const badge = document.getElementById("gameStatusBadge");
-  const icon = document.getElementById("gameStatusIcon");
+  let icon = document.getElementById("gameStatusIcon");
   const label = badge?.querySelector("span");
   if (!badge) return;
 
+  if (activity) {
+    const gameIcon = getActivityIcon(activity);
+    if (icon) {
+      icon.src = gameIcon;
+      icon.alt = activity.name || "Actividad actual";
+      icon.classList.remove("hidden");
+    } else {
+      icon = document.createElement("img");
+      icon.id = "gameStatusIcon";
+      icon.src = gameIcon;
+      icon.alt = activity.name || "Actividad actual";
+      icon.className = "h-6 w-6 object-contain opacity-90";
+      badge.insertBefore(icon, label || badge.firstChild);
+    }
+    if (label) {
+      label.textContent = `Jugando ${activity.name}`;
+      label.className = "text-emerald-600 font-semibold";
+    }
+    badge.classList.remove("hidden");
+    return;
+  }
+
   const gameIcon = getSelectedGameIcon();
   if (gameIcon === "offline") {
-    if (icon) icon.remove();
+    if (icon) icon.classList.add("hidden");
     if (label) {
       label.textContent = "Offline";
       label.className = "font-semibold text-red-600";
@@ -120,20 +174,66 @@ const updateGameStatusBadge = () => {
   if (icon) {
     icon.src = gameIcon;
     icon.classList.remove("hidden");
-  } else if (badge) {
-    const img = document.createElement("img");
-    img.id = "gameStatusIcon";
-    img.src = gameIcon;
-    img.alt = "Juego actual";
-    img.className = "h-6 w-6 object-contain opacity-90";
-    badge.insertBefore(img, label || badge.firstChild);
+  } else {
+    icon = document.createElement("img");
+    icon.id = "gameStatusIcon";
+    icon.src = gameIcon;
+    icon.alt = "Juego actual";
+    icon.className = "h-6 w-6 object-contain opacity-90";
+    badge.insertBefore(icon, label || badge.firstChild);
   }
 
   if (label) {
-    label.textContent = "Juego actual";
-    label.className = "text-emerald-600 font-semibold";
+    if (discordStatus === "offline" || discordStatus === "invisible") {
+      label.textContent = "Offline";
+      label.className = "font-semibold text-red-600";
+    } else {
+      label.textContent = "Sin juego";
+      label.className = "font-semibold text-secondary";
+    }
   }
   badge.classList.remove("hidden");
+};
+
+const refreshDiscordActivity = async () => {
+  const discordUserId = getDiscordUserId();
+  if (!discordUserId) {
+    updateGameStatusBadge();
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `https://api.lanyard.rest/v1/users/${encodeURIComponent(discordUserId)}`,
+      { cache: "no-store" },
+    );
+    if (!response.ok) throw new Error(`Lanyard respondió HTTP ${response.status}`);
+    const payload = await response.json();
+    if (!payload.success || !payload.data) {
+      throw new Error("Lanyard no devolvió datos de presencia");
+    }
+
+    const presence = payload.data;
+    const playingActivity = (presence.activities || []).find(
+      (activity) => activity.type === 0,
+    );
+    const signature = JSON.stringify({
+      status: presence.discord_status,
+      activity: playingActivity
+        ? {
+            name: playingActivity.name,
+            application_id: playingActivity.application_id,
+            large_image: playingActivity.assets?.large_image,
+          }
+        : null,
+    });
+    if (signature !== lanyardActivitySignature) {
+      lanyardActivitySignature = signature;
+      updateGameStatusBadge(playingActivity || null, presence.discord_status);
+    }
+  } catch (error) {
+    console.error("No se pudo actualizar la actividad de Discord:", error);
+  }
 };
 
 const canDeletePublications = () =>
@@ -1028,10 +1128,10 @@ form.addEventListener("submit", async (event) => {
 // Sincroniza las historias y el juego actual periodicamente.
 const refreshLiveContent = async () => {
   await loadSettings();
-  updateGameStatusBadge();
   await renderPublications();
 };
 
-updateGameStatusBadge();
+loadSettings().finally(refreshDiscordActivity);
 renderPublications();
 setInterval(refreshLiveContent, 1500);
+setInterval(refreshDiscordActivity, 10000);

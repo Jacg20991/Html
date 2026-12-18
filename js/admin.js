@@ -4,6 +4,7 @@ const ADMIN_KEY_STORAGE = ADMIN_STORAGE_KEY + "_key";
 const OWNER_DELETE_KEY = "INDIE_CREATE_OWNER_2026";
 const GAME_ICON_KEY = "indie_game_icon";
 const DELETE_ENABLED_KEY = "indie_delete_enabled";
+const DISCORD_USER_ID_KEY = "indie_discord_user_id";
 const HERO_FIELD_IDS = {
   eyebrow: "heroEyebrowInput",
   description: "heroDescriptionInput",
@@ -23,6 +24,8 @@ const heroFields = Object.fromEntries(
   ]),
 );
 const saveHeroButton = document.getElementById("saveHeroButton");
+const discordUserIdInput = document.getElementById("discordUserIdInput");
+const saveDiscordUserButton = document.getElementById("saveDiscordUserButton");
 
 const setSettingsControlsEnabled = (enabled) => {
   deleteToggle.disabled = !enabled;
@@ -30,6 +33,8 @@ const setSettingsControlsEnabled = (enabled) => {
     option.disabled = !enabled;
   });
   saveHeroButton.disabled = !enabled;
+  discordUserIdInput.disabled = !enabled;
+  saveDiscordUserButton.disabled = !enabled;
 };
 
 setSettingsControlsEnabled(false);
@@ -66,6 +71,10 @@ const loadSettings = async () => {
     const settings = await response.json();
     if (settings && settings.gameIcon) {
       localStorage.setItem(GAME_ICON_KEY, settings.gameIcon);
+    }
+    if (typeof settings.discordUserId === "string") {
+      localStorage.setItem(DISCORD_USER_ID_KEY, settings.discordUserId);
+      discordUserIdInput.value = settings.discordUserId;
     }
     localStorage.setItem(
       DELETE_ENABLED_KEY,
@@ -158,6 +167,7 @@ deleteToggle.addEventListener("change", async () => {
     await saveSettings({
       gameIcon: localStorage.getItem(GAME_ICON_KEY) ||
         "/img/game/gameminecraft.png",
+      discordUserId: discordUserIdInput.value.trim(),
       deleteEnabled: enabled,
       hero: readHeroSettings(),
     });
@@ -178,6 +188,7 @@ gameOptions.forEach((option) => {
     try {
       await saveSettings({
         gameIcon: option.value,
+        discordUserId: discordUserIdInput.value.trim(),
         deleteEnabled: localStorage.getItem(DELETE_ENABLED_KEY) !== "false",
         hero: readHeroSettings(),
       });
@@ -197,6 +208,7 @@ saveHeroButton.addEventListener("click", async () => {
     await saveSettings({
       gameIcon: localStorage.getItem(GAME_ICON_KEY) ||
         "/img/game/gameminecraft.png",
+      discordUserId: discordUserIdInput.value.trim(),
       deleteEnabled: localStorage.getItem(DELETE_ENABLED_KEY) !== "false",
       hero: readHeroSettings(),
     });
@@ -204,6 +216,28 @@ saveHeroButton.addEventListener("click", async () => {
   } catch (error) {
     console.error("Error al guardar la hero:", error);
     showStatus("No se pudo guardar el contenido de la hero.", true);
+  }
+});
+
+saveDiscordUserButton.addEventListener("click", async () => {
+  const discordUserId = discordUserIdInput.value.trim();
+  if (!/^\d{17,20}$/.test(discordUserId)) {
+    showStatus("Introduce un ID de Discord válido (17-20 dígitos).", true);
+    return;
+  }
+  try {
+    await saveSettings({
+      gameIcon: localStorage.getItem(GAME_ICON_KEY) ||
+        "/img/game/gameminecraft.png",
+      discordUserId,
+      deleteEnabled: localStorage.getItem(DELETE_ENABLED_KEY) !== "false",
+      hero: readHeroSettings(),
+    });
+    localStorage.setItem(DISCORD_USER_ID_KEY, discordUserId);
+    showStatus("Usuario de Discord actualizado.");
+  } catch (error) {
+    console.error("Error al guardar el usuario de Discord:", error);
+    showStatus("No se pudo guardar el usuario de Discord.", true);
   }
 });
 

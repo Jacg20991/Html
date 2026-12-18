@@ -36,6 +36,7 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 DEFAULT_SETTINGS = {
     "gameIcon": "/img/game/gameminecraft.png",
+    "discordUserId": "712455270374178826",
     "deleteEnabled": True,
     "hero": {
         "eyebrow": "Lo ma duro pa",
@@ -67,6 +68,12 @@ def load_settings():
                     if key in DEFAULT_SETTINGS["hero"] and isinstance(value, str)
                 },
             }
+            discord_user_id = str(merged.get("discordUserId") or "").strip()
+            merged["discordUserId"] = (
+                discord_user_id
+                if discord_user_id.isdigit() and 17 <= len(discord_user_id) <= 20
+                else DEFAULT_SETTINGS["discordUserId"]
+            )
             return merged
         else:
             save_settings(DEFAULT_SETTINGS)
@@ -90,6 +97,12 @@ def save_settings(payload):
     settings["hero"] = hero
     settings["deleteEnabled"] = bool(settings.get("deleteEnabled", True))
     settings["gameIcon"] = str(settings.get("gameIcon") or DEFAULT_SETTINGS["gameIcon"])
+    discord_user_id = str(settings.get("discordUserId") or "").strip()
+    settings["discordUserId"] = (
+        discord_user_id
+        if discord_user_id.isdigit() and 17 <= len(discord_user_id) <= 20
+        else DEFAULT_SETTINGS["discordUserId"]
+    )
     try:
         supabase.table("settings").upsert({"id": "global", "config": settings}).execute()
     except Exception as e:

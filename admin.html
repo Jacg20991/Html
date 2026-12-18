@@ -144,6 +144,24 @@
           </div>
 
           <section class="border-t border-outline-variant pt-6">
+            <div class="mb-2">
+              <label for="discordUserIdInput" class="block text-sm font-semibold text-on-surface">
+                Usuario de Discord
+              </label>
+              <p class="mt-1 text-xs text-secondary">
+                El juego se actualizará automáticamente desde la actividad pública de Lanyard.
+              </p>
+            </div>
+            <input id="discordUserIdInput" type="text" inputmode="numeric"
+              maxlength="20" pattern="[0-9]*" placeholder="712455270374178826"
+              class="w-full rounded-md border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface" />
+            <button id="saveDiscordUserButton" type="button"
+              class="mt-3 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white">
+              Guardar Discord
+            </button>
+          </section>
+
+          <section class="border-t border-outline-variant pt-6">
             <div class="mb-4">
               <h3 class="text-sm font-semibold text-on-surface">Hero de la página principal</h3>
               <p class="mt-1 text-xs text-secondary">Los cambios se guardan en el servidor y se reflejan en el inicio.</p>
