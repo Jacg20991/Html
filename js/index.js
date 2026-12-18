@@ -15,26 +15,16 @@ const motds = [
 const randomMOTD = motds[Math.floor(Math.random() * motds.length)];
 document.title = randomMOTD;
 
-const splashTexts = [
-  "¡100% libre de bugs!",
-  "¡Hecho con café!",
-  "¡Pruébalo ahora!",
-  "¡También en móvil!",
-  "¡No mires al Enderman!",
-  "¡Cuidado con los Creepers!",
-  "¡Actualizado!",
-  "¡El mejor!",
-  "¡Desde 2026!",
-];
-
-const randomSplash =
-  splashTexts[Math.floor(Math.random() * splashTexts.length)];
 const splashElement = document.getElementById("minecraftSplash");
 if (splashElement) {
-  splashElement.textContent = randomSplash;
-  if (randomSplash.length > 22) {
-    splashElement.style.fontSize = "clamp(0.65rem, 1.8vw, 0.85rem)";
-  }
+  const setRandomSplash = () => {
+    const randomSplash =
+      motds[Math.floor(Math.random() * motds.length)];
+    splashElement.textContent = randomSplash;
+    splashElement.title = "Haz clic para cambiar";
+  };
+  setRandomSplash();
+  splashElement.addEventListener("click", setRandomSplash);
 }
 
 
