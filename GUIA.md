@@ -57,7 +57,7 @@ Supabase almacena el objeto en la fila `id="global"` de la tabla `settings`.
 
 En el panel, `js/admin.js` carga `/api/config` y manda el objeto completo
 mediante `POST /api/config`. La portada usa `img/indiecreate_new_days.png` y
-un splash aleatorio; esos elementos no forman parte de la configuración del
+un splash fijo; esos elementos no forman parte de la configuración del
 servidor.
 
 ## Descripción técnica de los scripts
@@ -67,8 +67,8 @@ servidor.
 El orden del archivo agrupa responsabilidades; al añadir código, mantenlo junto
 a la sección correspondiente.
 
-1. **Título aleatorio de la pestaña:** `motds` contiene las frases y
-   `randomMOTD` elige una al cargar la página.
+1. **Título de la pestaña:** el título se fija como `Indie Create`.
+   Al cargar, `motds` elige una frase aleatoria solo para el splash.
 2. **Constantes y referencias al DOM:** `API_URL`, `ITEMS_PER_PAGE` y las
    referencias a formulario, lista, paginación y entradas. Si se cambia o
    agrega un ID en el HTML que JavaScript necesita, actualiza ambas partes.

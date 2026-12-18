@@ -1,4 +1,5 @@
-// Frases que se eligen al azar para el titulo de la pestana del navegador.
+document.title = "Indie Create";
+
 const motds = [
   "Ingenieria!!!",
   "Son zombis?!?!",
@@ -12,22 +13,11 @@ const motds = [
   "Maicra maicra",
 ];
 
-const randomMOTD = motds[Math.floor(Math.random() * motds.length)];
-document.title = randomMOTD;
-
 const splashElement = document.getElementById("minecraftSplash");
 if (splashElement) {
-  const setRandomSplash = () => {
-    const randomSplash =
-      motds[Math.floor(Math.random() * motds.length)];
-    splashElement.textContent = randomSplash;
-    splashElement.title = "Haz clic para cambiar";
-  };
-  setRandomSplash();
-  splashElement.addEventListener("click", setRandomSplash);
+  splashElement.textContent =
+    motds[Math.floor(Math.random() * motds.length)];
 }
-
-
 
 // Ajustes generales de la pagina principal y conexiones con sus elementos HTML.
 const API_URL = "/api/publicaciones";
