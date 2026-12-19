@@ -11,6 +11,11 @@ const motds = [
   ":)",
   "Arroz",
   "Maicra maicra",
+  "La Piedra",
+  "Sale Brawl?",
+  "Dame un poco de ese chocolate 🗣️",
+  "Culpa de IndieCreate",
+  "El token era los amigos que hicimos en el camino",
 ];
 
 const splashElement = document.getElementById("minecraftSplash");
@@ -1084,4 +1089,4 @@ const refreshLiveContent = async () => {
 loadSettings().finally(refreshDiscordActivity);
 renderPublications();
 setInterval(refreshLiveContent, 1500);
-setInterval(refreshDiscordActivity, 10000);
+setInterval(refreshDiscordActivity, 2000);
