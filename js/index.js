@@ -16,6 +16,23 @@ const motds = [
   "Dame un poco de ese chocolate 🗣️",
   "Culpa de IndieCreate",
   "El token era los amigos que hicimos en el camino",
+  "Tambien prueba Don't Starve",
+  "Tambien prueba Brawlhalla",
+  "Tambien prueba Pizza tower",
+  "Tambien prueba Silksong",
+  "Tambien prueba Rayman",
+  "Tambien prueba Terraria",
+  "Tambien prueba Meat Boy",
+  "Tambien prueba Rain World",
+  "Hola",
+  "Sale Fornite?",
+  "Toma awita",
+  "Claude no esta Claudeando",
+  "Locuraaa",
+  "ee eeee eeeeeeee",
+  "Eres el Hollow Knight",
+  "En terminos de reproducción entre humano y...",
+  "Tetoo",
 ];
 
 const splashElement = document.getElementById("minecraftSplash");
